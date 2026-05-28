@@ -1,0 +1,124 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+
+    // Default deny
+    match /{doc=**} {
+      allow read: if false;
+      allow write: if false;
+    }
+
+    // -------------------------
+    // SESSIONS
+    // -------------------------
+    match /sessions/{sessionId} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+
+      // Parent can increment enrolled by exactly +1 for available group sessions
+      allow update: if resource.data.type == "group"
+        && resource.data.status == "available"
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["enrolled"])
+        && request.resource.data.enrolled == resource.data.enrolled + 1
+        && request.resource.data.enrolled <= resource.data.capacity;
+
+      allow update: if isAdmin();
+
+      match /participants/{pid} {
+        allow create: if request.resource.data.keys().hasOnly([
+            "studentName",
+            "parentEmail",
+            "parentPhone",
+            "createdAt",
+            "sessionTitle",
+            "sessionDate",
+            "startTime",
+            "endTime",
+            "location",
+            "priceCents"
+          ])
+          && request.resource.data.keys().hasAll(["studentName", "parentEmail", "parentPhone", "createdAt"])
+          && request.resource.data.studentName is string
+          && request.resource.data.parentEmail is string
+          && request.resource.data.parentPhone is string
+          && request.resource.data.createdAt is string;
+
+        allow read, update, delete: if isAdmin();
+      }
+    }
+
+    // -------------------------
+    // MAIL QUEUE (Email extension)
+    // -------------------------
+    match /mail/{mailId} {
+      allow create: if request.resource.data.to is list
+        && request.resource.data.to.size() == 1
+        && request.resource.data.to[0] is string
+        && request.resource.data.message.subject is string
+        && request.resource.data.message.text is string;
+
+      allow read, update, delete: if false;
+    }
+
+    // -------------------------
+    // ASSISTANTS + AVAILABILITY
+    // -------------------------
+    match /assistants/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /coachAvailability/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // -------------------------
+    // CAMPS
+    // -------------------------
+    match /camps/{campId} {
+      allow read: if true;
+      allow write: if isAdmin();
+
+      match /registrations/{regId} {
+        allow create: if request.resource.data.keys().hasOnly([
+            "studentName",
+            "parentEmail",
+            "parentPhone",
+            "status",
+            "createdAt"
+          ])
+          && request.resource.data.status == "pending"
+          && request.resource.data.studentName is string
+          && request.resource.data.parentEmail is string
+          && request.resource.data.parentPhone is string;
+
+        allow read, update, delete: if isAdmin();
+      }
+    }
+
+    // -------------------------
+    // BOOKING REQUESTS
+    // -------------------------
+    match /bookingRequests/{reqId} {
+      allow create: if request.resource.data.keys().hasOnly([
+            "studentName",
+            "parentEmail",
+            "parentPhone",
+            "date",
+            "preferredTime",
+            "coachPreference",
+            "createdAt",
+            "status"
+          ])
+        && request.resource.data.status == "pending"
+        && request.resource.data.studentName is string
+        && request.resource.data.date is string;
+
+      allow read, update, delete: if isAdmin();
+    }
+  }
+}

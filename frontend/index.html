@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+
+    <!-- Icon -->
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+
+    <!-- Mobile responsive (IMPORTANT) -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+
+    <title>elevatecricketbookings</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- GLOBAL PAGE RESET + MOBILE FIXES -->
+    <style>
+      /* Prevent mobile font zoom + layout weirdness */
+      html {
+        -webkit-text-size-adjust: 100%;
+        box-sizing: border-box;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: inherit;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        min-height: 100vh;
+        overflow-x: hidden; /* 👈 prevents horizontal squish */
+        background-color: #0d0d0d; /* Elevate black */
+        font-family: "Poppins", sans-serif;
+      }
+
+      #root {
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- React mounts here -->
+    <div id="root"></div>
+
+    <!-- Vite loads your React app here -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+

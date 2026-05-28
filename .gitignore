@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.env
+.env.local
+.firebase/
+serviceAccountKey.json
+setAdminClaim.js
+setAdminClaim.cjs
+.DS_Store

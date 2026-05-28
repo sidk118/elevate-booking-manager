@@ -1,0 +1,16 @@
+{
+  "projects": {
+    "default": "tahmid-booking-manager",
+    "prod": "tahmid-booking-manager"
+  },
+  "targets": {
+    "tahmid-booking-manager": {
+      "hosting": {
+        "elevate": [
+          "elevatecricketbookings"
+        ]
+      }
+    }
+  },
+  "etags": {}
+}
